@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1730">
+<title>FED–BCE AI SUPER TRADER</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><style>:root{color-scheme:light dark;--bg:#eef2f7;--card:#fff;--ink:#0b1730;--mut:#52627d;--line:#cdd6e4;--acc:#1746a2;--on:#fff;--bad:#a3263a}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1730;--card:#132344;--ink:#eef3ff;--mut:#a9b8d6;--line:#2a3d66;--acc:#f2c14e;--on:#0b1730;--bad:#ff8a9a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header,main,footer{max-width:640px;margin:auto;padding:12px}header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;gap:8px;align-items:center}.logo{display:none}h1{font-size:.95rem;margin:0}h2{font-size:1.4rem;margin:0}h3{margin:0 0 10px;font-size:1.05rem}
+small,.muted{color:var(--mut);font-size:.82rem}small{display:block}.pill{border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:.8rem;white-space:nowrap}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:8px;border-bottom:3px solid var(--acc);padding:8px 0 14px}.pricebox{text-align:right}.pricebox strong{display:block;font-size:2.5rem;font-variant-numeric:tabular-nums}
+.tabs{display:flex;overflow-x:auto;gap:4px;margin:10px 0;position:sticky;top:env(safe-area-inset-top);background:var(--bg);padding:6px 0}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--card)}
+button.active,.primary{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}.danger{color:var(--bad)}button:disabled{opacity:.45}
+.full,input,select,textarea{width:100%;margin:6px 0}textarea{min-height:80px}label{display:block;margin-top:8px}.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}.grid2,.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:var(--card);border-radius:12px;padding:10px;margin-bottom:10px}b,strong{display:block}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;right:16px;background:var(--ink);color:var(--bg);padding:12px;border-radius:10px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">FB</div><div><h1>FED–BCE AI SUPER TRADER</h1><small>ANDROID EDITION · V5</small></div></div>
+  <span id="connection" class="pill warn">Pa konekte</span>
+</header>
+<main>
+  <section class="hero">
+    <div><small>MACHE PRINCIPAL</small><h2>EUR/USD</h2><p id="lastUpdate">Pa gen done an dirèk ankò</p></div>
+    <div class="pricebox"><small>DÈNYE PRI</small><strong id="livePrice">—</strong><small id="priceSource">Twelve Data</small></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">Apèsi</button>
+    <button class="tab" data-tab="analysis">Analiz</button>
+    <button class="tab" data-tab="fundamental">Fondamantal</button>
+    <button class="tab" data-tab="risk">Risk</button>
+    <button class="tab" data-tab="settings">Konfigirasyon</button>
+  </nav>
+
+  <section id="dashboard" class="panel active">
+    <div class="grid2">
+      <div class="metric"><small>Direksyon</small><b id="direction">TANN DONE</b></div>
+      <div class="metric"><small>Nòt teknik</small><b id="score">— / 100</b></div>
+      <div class="metric"><small>RSI (14)</small><b id="rsi">—</b></div>
+      <div class="metric"><small>EMA 20 / 50</small><b id="emas">—</b></div>
+    </div>
+    <div class="card">
+      <h3>Plan mache</h3>
+      <p id="signalText">Konekte API a epi chwazi timeframe pou jwenn analiz.</p>
+      <div class="grid2">
+        <div><small>Stop Loss estimatif</small><b id="slHint">—</b></div>
+        <div><small>Take Profit estimatif</small><b id="tpHint">—</b></div>
+      </div>
+      <p class="muted">Siyal la se yon analiz teknik otomatik, li pa yon pwobabilite valide ni yon garanti pwofi.</p>
+    </div>
+    <div class="card">
+      <h3>Rezime fondamantal</h3>
+      <div class="grid2"><div><small>Bias USD</small><b id="usdBias">NET</b></div><div><small>Bias EUR</small><b id="eurBias">NET</b></div></div>
+      <p id="fundamentalSummary" class="muted">Antre evènman ekonomik nan seksyon Fondamantal pou jwenn yon rezime.</p>
+    </div>
+    <div class="card">
+      <h3>Apwobasyon ou</h3>
+      <p id="approvalState">Pa gen plan ki pare pou apwobasyon.</p>
+      <div class="actions"><button id="approve" class="primary" disabled>Apwouve plan</button><button id="reject" class="danger" disabled>Rejte plan</button></div>
+      <p class="muted">Apwobasyon an anrejistre lokalman sèlman. Li pa voye lòd bay broker.</p>
+    </div>
+    <div class="card">
+      <h3>Konparezon sous done</h3>
+      <p id="sourceCompare">Done Twelve Data ap parèt isit la. Ou ka enpòte CSV MT5 oswa TradingView nan seksyon Analiz.</p>
+    </div>
+  </section>
+
+  <section id="analysis" class="panel">
+    <div class="card">
+      <h3>Analiz teknik</h3>
+      <label>Timeframe</label>
+      <select id="timeframe">
+        <option value="5min">M5</option><option value="15min" selected>M15</option><option value="1h">H1</option><option value="4h">H4</option>
+      </select>
+      <button id="refresh" class="primary full">Mete done yo ajou</button>
+      <div class="grid2 stats">
+        <div><small>Pri</small><b id="aPrice">—</b></div><div><small>RSI 14</small><b id="aRsi">—</b></div>
+        <div><small>EMA 20</small><b id="aEma20">—</b></div><div><small>EMA 50</small><b id="aEma50">—</b></div>
+        <div><small>ATR 14</small><b id="aAtr">—</b></div><div><small>Sipò / Rezistans</small><b id="aLevels">—</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Enpòte done MT5 oswa TradingView</h3>
+      <p class="muted">Ekspòte chandèl yo kòm CSV epi chwazi fichye a. CSV dwe genyen kolòn: time, open, high, low, close (volume opsyonèl).</p>
+      <label>Sous fichye a</label><select id="csvSource"><option>MT5</option><option>TradingView</option></select>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <p id="csvStatus" class="muted">Pa gen CSV enpòte.</p>
+    </div>
+    <div class="card">
+      <h3>Nòt jeneral / obsèvasyon</h3>
+      <p class="muted">Antre evènman ou verifye manyèlman. Vèsyon sa a poko rale nouvèl otomatikman.</p>
+      <textarea id="newsNote" placeholder="Egzanp: FED ap anonse desizyon to enterè..."></textarea>
+      <button id="saveNews" class="secondary full">Sove nòt la</button><p id="newsSaved" class="muted"></p>
+    </div>
+  </section>
+
+  <section id="fundamental" class="panel">
+    <div class="card">
+      <h3>Analiz fondamantal EUR/USD</h3>
+      <p class="muted">Ajoute done ou verifye sou FED, BCE/ECB, enflasyon, travay, PIB ak lòt nouvèl. Vèsyon sa a pa rale kalandriye ekonomik otomatikman.</p>
+      <label>Bank / zòn</label><select id="fundCurrency"><option value="USD">USD — Etazini / FED</option><option value="EUR">EUR — Eurozone / BCE</option></select>
+      <label>Kalite evènman</label><select id="fundEvent"><option value="rate">To enterè / desizyon bank santral</option><option value="inflation">Enflasyon / CPI</option><option value="employment">Travay / NFP / chomaj</option><option value="growth">PIB / kwasans ekonomik</option><option value="speech">Diskou bank santral</option><option value="pmi">PMI / aktivite biznis</option><option value="other">Lòt nouvèl</option></select>
+      <label>Enpak nouvèl la</label><select id="fundImpact"><option value="high">Wo</option><option value="medium">Mwayen</option><option value="low">Ba</option></select>
+      <label>Entèpretasyon ou verifye</label><select id="fundDirection"><option value="bullish">Pozitif pou lajan sa a</option><option value="bearish">Negatif pou lajan sa a</option><option value="neutral">Net / melanje</option></select>
+      <label>Dat ak lè evènman an</label><input id="fundTime" type="datetime-local">
+      <label>Nòt / rezilta (opsyonèl)</label><textarea id="fundDetails" placeholder="Egzanp: CPI pi wo pase previzyon; sa ka ogmante atant pou to enterè..."></textarea>
+      <button id="addFundEvent" class="primary full">Ajoute evènman an</button>
+    </div>
+    <div class="card">
+      <h3>Rezilta analiz fondamantal</h3>
+      <div class="grid2"><div><small>USD score</small><b id="usdFundScore">0</b></div><div><small>EUR score</small><b id="eurFundScore">0</b></div></div>
+      <p id="fundBias" class="resultText">Bias: NET</p>
+      <p id="fundExplain" class="muted">Pa gen evènman antre.</p>
+      <p class="muted">Nòt sa a se yon zouti òganizasyonèl, se pa yon modèl ekonomik oswa prediksyon valide. Yon evènman pa toujou gen menm efè sou mache a.</p>
+    </div>
+    <div class="card">
+      <h3>Evènman ou anrejistre</h3>
+      <div id="fundList" class="muted">Pa gen evènman pou kounye a.</div>
+      <button id="clearFund" class="danger full">Efase tout evènman yo</button>
+    </div>
+    <div class="card">
+      <h3>Règ pridan anvan nouvèl</h3>
+      <p class="muted">Evite pran siyal teknik kòm konfimasyon lè gen gwo nouvèl FED/BCE, CPI oswa travay. Verifye lè piblikasyon an, spread, volatilite ak règ prop firm ou. Pa gen okenn garanti direksyon.</p>
+    </div>
+  </section>
+
+  <section id="risk" class="panel">
+    <div class="card">
+      <h3>Kalkilatris risk ak lot size</h3>
+      <label>Balans kont ($)</label><input id="balance" type="number" min="0" step="0.01" value="2500">
+      <label>Risk (%)</label><input id="riskPct" type="number" min="0.01" max="100" step="0.01" value="1">
+      <label>Stop Loss (pips)</label><input id="stopPips" type="number" min="0.1" step="0.1" value="20">
+      <label>Valè pip pou 1 lot ($) — EUR/USD</label><input id="pipValue" type="number" min="0.01" step="0.01" value="10">
+      <button id="calcRisk" class="primary full">Kalkile risk la</button>
+      <div class="result"><small>Lajan ou riske</small><strong id="riskMoney">$25.00</strong><small>Lot size estimatif</small><strong id="lotSize">0.13</strong></div>
+      <p class="muted">Valè pip la ka varye selon pè lajan ak lajan kont lan. Verifye li nan broker ou anvan ou itilize kalkil la.</p>
+    </div>
+    <div class="card">
+      <h3>Kalkil Risk / Rekonpans</h3>
+      <label>Risk (pips)</label><input id="rrRisk" type="number" value="20" min="0.1" step="0.1">
+      <label>Objektif (pips)</label><input id="rrReward" type="number" value="40" min="0.1" step="0.1">
+      <button id="calcRR" class="secondary full">Kalkile R:R</button><p id="rrResult" class="resultText">R:R = 1:2.00</p>
+    </div>
+  </section>
+
+  <section id="settings" class="panel">
+    <div class="card">
+      <h3>Koneksyon Twelve Data</h3>
+      <p class="muted">Antre kle API ou dirèkteman sou aparèy ou. Pa voye kle a nan chat oswa bay lòt moun. Depo lokal nan navigatè a pa menm ak yon sèvè sekirize.</p>
+      <label>API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Antre nouvo API Key ou">
+      <div class="actions"><button id="saveKey" class="primary">Sove kle sou telefòn</button><button id="showKey" class="secondary">Montre / kache</button></div>
+      <p id="keyStatus" class="muted">Kle a poko konfigire.</p>
+      <button id="testApi" class="full">Teste koneksyon an</button>
+      <p class="muted">Kle a estoke nan localStorage navigatè a. Pou pi bon sekirite, sèvi ak yon kle apa epi revoke li si ou sispèk li ekspoze.</p>
+    </div>
+    <div class="card">
+      <h3>Preferans aplikasyon</h3>
+      <label>Lang</label><select id="language"><option>Kreyòl</option><option>Français</option></select>
+      <label>Entèval rafrechisman</label><select id="refreshRate"><option value="60">Chak 1 minit</option><option value="180" selected>Chak 3 minit</option><option value="300">Chak 5 minit</option></select>
+      <button id="installHelp" class="secondary full">Kijan pou enstale sou Android</button>
+      <button id="clearData" class="danger full">Efase kle ak done lokal yo</button>
+    </div>
+  </section>
+</main>
+<footer>FED–BCE AI SUPER TRADER · V5 · Analiz sèlman · Pa gen garanti pwofi</footer>
+<div id="toast" role="status"></div>
+<script>const $=i=>document.getElementById(i),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let lang=get('lang','Français'),data=null,live=null,csv=null,prompt_=null,busy=false;
+const t=(h,f)=>lang==='Kreyòl'?h:f;
+// traduction des textes fixes : créole (origine) -> français
+const FR=`Pa konekte|Non connecté
+MACHE PRINCIPAL|Marché principal
+Pa gen done an dirèk ankò|Pas encore de données en direct
+DÈNYE PRI|Dernier prix
+Apèsi|Aperçu
+Analiz|Analyse
+Fondamantal|Fondamental
+Risk|Risque
+Konfigirasyon|Réglages
+Direksyon|Direction
+Nòt teknik|Note technique
+Plan mache|Plan de marché
+Stop Loss estimatif|Stop Loss estimé
+Take Profit estimatif|Take Profit estimé
+Siyal la se yon analiz teknik otomatik, li pa yon pwobabilite valide ni yon garanti pwofi.|Signal technique automatique : ni probabilité validée, ni garantie de profit.
+Rezime fondamantal|Résumé fondamental
+Bias USD|Biais USD
+Bias EUR|Biais EUR
+Apwobasyon ou|Votre approbation
+Apwouve plan|Approuver le plan
+Rejte plan|Rejeter le plan
+Apwobasyon an anrejistre lokalman sèlman. Li pa voye lòd bay broker.|Enregistré sur le téléphone seulement. Aucun ordre n’est envoyé au broker.
+Konparezon sous done|Comparaison des sources
+Analiz teknik|Analyse technique
+Mete done yo ajou|Actualiser les données
+Pri|Prix
+Sipò / Rezistans|Support / Résistance
+Enpòte done MT5 oswa TradingView|Importer des données MT5 ou TradingView
+Ekspòte chandèl yo kòm CSV epi chwazi fichye a. CSV dwe genyen kolòn: time, open, high, low, close (volume opsyonèl).|Exportez les bougies en CSV. Colonnes : time, open, high, low, close (volume facultatif).
+Sous fichye a|Source du fichier
+Pa gen CSV enpòte.|Aucun CSV importé.
+Nòt jeneral / obsèvasyon|Notes et observations
+Antre evènman ou verifye manyèlman. Vèsyon sa a poko rale nouvèl otomatikman.|Notez les événements vérifiés par vous. Pas de nouvelles automatiques.
+Sove nòt la|Enregistrer la note
+Analiz fondamantal EUR/USD|Analyse fondamentale EUR/USD
+Ajoute done ou verifye sou FED, BCE/ECB, enflasyon, travay, PIB ak lòt nouvèl. Vèsyon sa a pa rale kalandriye ekonomik otomatikman.|Ajoutez des données vérifiées (FED, BCE, inflation, emploi, PIB). Pas de calendrier automatique.
+Bank / zòn|Banque / zone
+Kalite evènman|Type d’événement
+To enterè / desizyon bank santral|Taux / décision de banque centrale
+Enflasyon / CPI|Inflation / CPI
+Travay / NFP / chomaj|Emploi / NFP / chômage
+PIB / kwasans ekonomik|PIB / croissance
+Diskou bank santral|Discours de banque centrale
+PMI / aktivite biznis|PMI / activité
+Lòt nouvèl|Autre nouvelle
+Enpak nouvèl la|Impact
+Wo|Fort
+Mwayen|Moyen
+Ba|Faible
+Entèpretasyon ou verifye|Votre interprétation
+Pozitif pou lajan sa a|Positif pour cette monnaie
+Negatif pou lajan sa a|Négatif pour cette monnaie
+Net / melanje|Neutre / mitigé
+Dat ak lè evènman an|Date et heure
+Nòt / rezilta (opsyonèl)|Note / résultat (facultatif)
+Ajoute evènman an|Ajouter l’événement
+Rezilta analiz fondamantal|Résultat fondamental
+USD score|Score USD
+EUR score|Score EUR
+Nòt sa a se yon zouti òganizasyonèl, se pa yon modèl ekonomik oswa prediksyon valide. Yon evènman pa toujou gen menm efè sou mache a.|Outil d’organisation, pas un modèle ni une prédiction validée.
+Evènman ou anrejistre|Événements enregistrés
+Efase tout evènman yo|Effacer tous les événements
+Règ pridan anvan nouvèl|Prudence avant les nouvelles
+Evite pran siyal teknik kòm konfimasyon lè gen gwo nouvèl FED/BCE, CPI oswa travay. Verifye lè piblikasyon an, spread, volatilite ak règ prop firm ou. Pa gen okenn garanti direksyon.|Lors des annonces FED/BCE, CPI ou emploi, ne vous fiez pas au signal technique. Vérifiez l’heure, le spread, la volatilité et les règles de votre prop firm.
+Kalkilatris risk ak lot size|Calculatrice de risque et de lot
+Balans kont ($)|Solde du compte ($)
+Risk (%)|Risque (%)
+Stop Loss (pips)|Stop Loss (pips)
+Valè pip pou 1 lot ($) — EUR/USD|Valeur du pip pour 1 lot ($)
+Kalkile risk la|Calculer le risque
+Lajan ou riske|Argent risqué
+Lot size estimatif|Lot estimé
+Valè pip la ka varye selon pè lajan ak lajan kont lan. Verifye li nan broker ou anvan ou itilize kalkil la.|Vérifiez la valeur du pip auprès de votre broker.
+Kalkil Risk / Rekonpans|Ratio risque / rendement
+Risk (pips)|Risque (pips)
+Objektif (pips)|Objectif (pips)
+Kalkile R:R|Calculer R:R
+Koneksyon Twelve Data|Connexion Twelve Data
+Antre kle API ou dirèkteman sou aparèy ou. Pa voye kle a nan chat oswa bay lòt moun. Depo lokal nan navigatè a pa menm ak yon sèvè sekirize.|Saisissez la clé sur votre téléphone. Ne la partagez jamais. Le stockage local n’est pas un coffre sécurisé.
+Sove kle sou telefòn|Enregistrer la clé
+Montre / kache|Afficher / masquer
+Teste koneksyon an|Tester la connexion
+Kle a estoke nan localStorage navigatè a. Pou pi bon sekirite, sèvi ak yon kle apa epi revoke li si ou sispèk li ekspoze.|Utilisez une clé dédiée et révoquez-la en cas de doute.
+Preferans aplikasyon|Préférences
+Lang|Langue
+Entèval rafrechisman|Actualisation
+Chak 1 minit|Chaque minute
+Chak 3 minit|Toutes les 3 minutes
+Chak 5 minit|Toutes les 5 minutes
+Kijan pou enstale sou Android|Installer sur Android
+Efase kle ak done lokal yo|Effacer la clé et les données`.split('\n').map(l=>l.split('|'));
+const nodes=[];const w=document.createTreeWalker(document.body,4);while(w.nextNode()){const n=w.currentNode,p=FR.find(x=>x[0]===n.nodeValue.trim());if(p)nodes.push([n,...p])}
+function toast(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500)}
+function ema(a,p){let e=a.slice(0,p).reduce((s,x)=>s+x,0)/p;for(const x of a.slice(p))e+=(x-e)*2/(p+1);return e}
+function calc(c){const n=c.length,cl=c.map(x=>x.c);let g=0,l=0,atr=0;for(let i=1;i<n;i++){const d=cl[i]-cl[i-1],tr=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-cl[i-1]),Math.abs(c[i].l-cl[i-1])),k=Math.min(i,14);g+=(Math.max(d,0)-g)/k;l+=(Math.max(-d,0)-l)/k;atr+=(tr-atr)/k}
+const r=c.slice(-20),p=cl[n-1],e20=ema(cl,20),e50=ema(cl,50),rsi=g+l?100*g/(g+l):50;const up=(p>e20)+(e20>e50)+(rsi>50),dir=up===3&&rsi<70?1:up===0&&rsi>30?-1:0;
+return{p,e20,e50,rsi,atr,dir,score:Math.round(Math.max(up,3-up)/3*100),sup:Math.min(...r.map(x=>x.l)),res:Math.max(...r.map(x=>x.h))}}
+const f=x=>x.toFixed(5);
+function fresh(){return live&&data===live&&Date.now()-live.time<2*{'5min':3e5,'15min':9e5,'1h':36e5,'4h':144e5}[live.tf]}
+function render(){
+ nodes.forEach(([n,h,fr])=>n.nodeValue=t(h,fr));document.documentElement.lang=lang==='Kreyòl'?'ht':'fr';
+ const d=data&&calc(data.c),ok=fresh();
+ $('connection').textContent=ok?t('Konekte','Connecté'):t('Pa an dirèk','Pas en direct');
+ $('livePrice').textContent=live?f(live.c.at(-1).c):'—';
+ $('lastUpdate').textContent=live?t('Dènye chandèl: ','Dernière bougie : ')+new Date(live.time).toLocaleString('fr-FR'):t('Pa gen done an dirèk ankò','Pas encore de données en direct');
+ const dir=!d?t('TANN DONE','EN ATTENTE'):d.dir>0?t('ACHTE','ACHAT'):d.dir<0?t('VANN','VENTE'):t('TANN','ATTENDRE');
+ $('direction').textContent=dir;$('score').textContent=(d?d.score:'—')+' / 100';
+ for(const[i,v]of Object.entries({rsi:d&&d.rsi.toFixed(1),aRsi:d&&d.rsi.toFixed(1),emas:d&&f(d.e20)+' / '+f(d.e50),aPrice:d&&f(d.p),aEma20:d&&f(d.e20),aEma50:d&&f(d.e50),aAtr:d&&f(d.atr),aLevels:d&&f(d.sup)+' / '+f(d.res),slHint:d&&d.dir&&f(d.p-d.dir*1.5*d.atr),tpHint:d&&d.dir&&f(d.p+d.dir*3*d.atr)}))$(i).textContent=v||'—';
+ $('signalText').textContent=!d?t('Konekte API a oswa enpòte yon CSV.','Connectez l’API ou importez un CSV.'):dir+' · '+(data===live?'Twelve Data '+live.tf:'CSV '+csv.src)+(data===live&&!ok?t(' · done yo ansyen',' · données anciennes'):'');
+ const plan=ok&&d.dir;$('approve').disabled=$('reject').disabled=!plan;
+ const a=get('approval');$('approvalState').textContent=a?(a.ok?t('Apwouve: ','Approuvé : '):t('Rejte: ','Rejeté : '))+a.txt:plan?t('Plan an pare.','Plan prêt.'):t('Pa gen plan ki pare.','Aucun plan prêt.');
+ $('sourceCompare').textContent=live&&csv?t('Diferans CSV / Twelve Data: ','Écart CSV / Twelve Data : ')+((csv.c.at(-1).c-live.c.at(-1).c)*1e4).toFixed(1)+' pips':t('Enpòte yon CSV ak done an dirèk pou konpare.','Importez un CSV et chargez le direct pour comparer.');
+ fund();$('keyStatus').textContent=get('key')?t('Kle a sove.','Clé enregistrée.'):t('Kle a poko konfigire.','Clé non configurée.');
+}
+function fund(){const ev=get('ev',[]),sc={USD:0,EUR:0};ev.forEach(e=>sc[e.cur]+=({high:3,medium:2,low:1})[e.imp]*({bullish:1,bearish:-1,neutral:0})[e.dir]);
+ const b=x=>x>0?t('POZITIF','POSITIF'):x<0?t('NEGATIF','NÉGATIF'):t('NET','NEUTRE'),net=sc.EUR-sc.USD,txt=net>0?t('Pi favorab EUR/USD ap monte','Plutôt haussier EUR/USD'):net<0?t('Pi favorab EUR/USD ap desann','Plutôt baissier EUR/USD'):t('NET','NEUTRE');
+ $('usdFundScore').textContent=sc.USD;$('eurFundScore').textContent=sc.EUR;$('usdBias').textContent=b(sc.USD);$('eurBias').textContent=b(sc.EUR);$('fundBias').textContent='Bias: '+txt;
+ $('fundExplain').textContent=$('fundamentalSummary').textContent=ev.length?ev.length+t(' evènman · ',' événement(s) · ')+txt:t('Pa gen evènman antre.','Aucun événement saisi.');
+ $('fundList').textContent='';ev.forEach(e=>{const p=document.createElement('p');p.textContent=[e.cur,e.label,b(({bullish:1,bearish:-1,neutral:0})[e.dir]),e.time.replace('T',' '),e.note].filter(Boolean).join(' · ');$('fundList').append(p)})}
+async function refresh(){const key=get('key');if(!key)return toast(t('Mete kle API a anvan.','Ajoutez d’abord la clé API.'));if(busy)return;busy=true;const tf=$('timeframe').value;
+ try{const j=await(await fetch(`https://api.twelvedata.com/time_series?symbol=EUR/USD&interval=${tf}&outputsize=200&timezone=UTC&apikey=${encodeURIComponent(key)}`)).json();if(!j.values||j.values.length<50)throw Error(j.message||'Données insuffisantes');
+ const c=j.values.reverse().map(v=>({h:+v.high,l:+v.low,c:+v.close}));live={c,tf,time:Date.parse(j.values.at(-1).datetime.replace(' ','T')+'Z')};data=live;set('approval',null)}
+ catch(e){live=null;if(data!==csv)data=null;toast(t('Erè: ','Erreur : ')+e.message)}busy=false;render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+$('refresh').onclick=$('testApi').onclick=$('timeframe').onchange=refresh;
+$('approve').onclick=$('reject').onclick=e=>{set('approval',{ok:e.target.id==='approve',txt:$('direction').textContent+' @ '+$('aPrice').textContent+' · SL '+$('slHint').textContent+' · TP '+$('tpHint').textContent});render()};
+$('csvFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;const rows=(await file.text()).trim().split(/\r?\n/).map(r=>r.split(/[,;\t]/).map(s=>s.replace(/[<>"]/g,'').trim().toLowerCase()));const[ih,il,ic]=['high','low','close'].map(k=>rows[0].indexOf(k));
+ const c=rows.slice(1).map(r=>({h:+r[ih],l:+r[il],c:+r[ic]})).filter(x=>x.h&&x.l&&x.c);
+ if(ih<0||il<0||ic<0||c.length<50)return toast(t('CSV pa bon (50 liy minimòm).','CSV invalide (50 lignes minimum).'));csv={c,src:$('csvSource').value};data=csv;set('approval',null);$('csvStatus').textContent=c.length+t(' chandèl enpòte.',' bougies importées.');render()};
+$('newsNote').value=get('note','');$('saveNews').onclick=()=>{set('note',$('newsNote').value);toast(t('Sove.','Enregistré.'))};
+$('addFundEvent').onclick=()=>{set('ev',[...get('ev',[]),{cur:$('fundCurrency').value,label:$('fundEvent').selectedOptions[0].text,imp:$('fundImpact').value,dir:$('fundDirection').value,time:$('fundTime').value,note:$('fundDetails').value}]);render()};
+$('clearFund').onclick=()=>{set('ev',[]);render()};
+$('calcRisk').onclick=()=>{const m=$('balance').value*$('riskPct').value/100,l=m/($('stopPips').value*$('pipValue').value),ok=isFinite(l)&&l>0;$('riskMoney').textContent=ok?'$'+m.toFixed(2):'—';$('lotSize').textContent=ok?(Math.floor(l*100+1e-6)/100).toFixed(2):'—'};
+$('calcRR').onclick=()=>{const r=$('rrReward').value/$('rrRisk').value;$('rrResult').textContent=isFinite(r)&&r>0?'R:R = 1:'+r.toFixed(2):'—'};
+$('saveKey').onclick=()=>{const v=$('apiKey').value.trim();if(v){set('key',v);$('apiKey').value='';render()}};
+$('showKey').onclick=()=>$('apiKey').type=$('apiKey').type==='password'?'text':'password';
+$('language').value=lang;$('language').onchange=()=>{lang=$('language').value;set('lang',lang);render()};
+let timer;const auto=()=>{clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&get('key'))refresh()},$('refreshRate').value*1000)};
+$('refreshRate').value=get('rate','180');$('refreshRate').onchange=()=>{set('rate',$('refreshRate').value);auto()};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+$('installHelp').onclick=()=>prompt_?prompt_.prompt():toast(t('Chrome → meni ⋮ → Ajoute sou ekran akèy.','Chrome → menu ⋮ → Ajouter à l’écran d’accueil.'));
+$('clearData').onclick=()=>{localStorage.clear();location.reload()};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();$('calcRisk').click();auto();if(get('key'))refresh();
+</script>
+</body></html>
